@@ -1,3 +1,8 @@
+/*
+ * IntakeEvent.java - Model or Object representation of a DB table
+ * represents a medication intake "event"/logged dose for a user
+ * Intake times are stored as UTC instants for deterministic evaluation.
+ */
 package com.aaronhuang.medintel.domain.model;
 
 import java.time.Instant;

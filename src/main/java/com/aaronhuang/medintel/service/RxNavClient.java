@@ -73,12 +73,12 @@ public class RxNavClient {
      */
     public String getRxNormName(String rxCui){
         RxNavModels.NameResponse response = restClient.get()
-            .uri(baseUrl + "/rxcui/{rxCui}/properties.json", rxCui) //build the url
+            .uri(baseUrl + "/rxcui/{rxCui}.json", rxCui) //build the url
             .accept(MediaType.APPLICATION_JSON) //want JSON response
             .retrieve() //perform the HTTP request
             .body(RxNavModels.NameResponse.class); //JSON response and convert it to NameResponse DTO using Spring's built-in JSON deserialization
 
-            return response.idGroup().name().get(0); //navigate through the nested records to get the normalized name
+            return response.idGroup() != null ? response.idGroup().name() : null; //navigate through the nested records to get the normalized name
     }
 
     /**

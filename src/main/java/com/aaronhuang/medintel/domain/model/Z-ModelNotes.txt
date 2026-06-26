@@ -1,0 +1,24 @@
+Model is a part of the Model-View-Controller pattern.
+It defines how the object looks like and how it relates to other models
+Here it essentially is defining the database representation
+
+Imports used here and why:
+- Lombok - instead of creating getter and setters for EACH field, we can just annotated @Getter @Setter 
+- Jakarta.Persistence.* - package that contains the JPA Annotations (Entity, Id, etc.)
+
+
+annotations and why:
+- @Entity - represents a data entity (table) managed by JPA
+
+
+key point:
+JPA requires an empty constructor because when JPA creates an object/a row in the table 
+it creates a new object first then set the fields 
+ie 
+IntakeEvent event = new IntakeEvent();
+event.setId(1);
+event.setDosage("10mg");
+event.setIntakeTime(...);
+
+it's usually protected (can be public) because JPA needs to call the method to instantiate the 
+object and to prevent any mistake in intantiating an invalid object in other classes 

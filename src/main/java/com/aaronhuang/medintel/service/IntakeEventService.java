@@ -3,8 +3,10 @@ package com.aaronhuang.medintel.service;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.aaronhuang.medintel.domain.model.IntakeEvent;
 import com.aaronhuang.medintel.repository.IntakeEventRepository;
@@ -50,7 +52,7 @@ public class IntakeEventService {
     @Transactional(readOnly = true)
     public IntakeEvent getById(UUID id) {
         return intakeEventRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("IntakeEvent not found: " + id));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "IntakeEvent not found: " + id));
     }
 
     /**

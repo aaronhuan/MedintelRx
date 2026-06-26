@@ -9,14 +9,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.aaronhuang.medintel.domain.interaction.IntakeEvaluationRequest;
-import com.aaronhuang.medintel.domain.interaction.InteractionEngine;
-import com.aaronhuang.medintel.domain.interaction.InteractionEngineImpl;
-import com.aaronhuang.medintel.domain.interaction.InteractionResult;
-import com.aaronhuang.medintel.domain.interaction.InteractionRule;
-import com.aaronhuang.medintel.domain.model.AvoidanceWindow;
+import com.aaronhuang.medintel.domain.interaction.InteractionCheckResult;
+import com.aaronhuang.medintel.domain.interaction.InteractionWarning;
 import com.aaronhuang.medintel.domain.model.IntakeEvent;
 import com.aaronhuang.medintel.domain.model.UserProfile;
 import com.aaronhuang.medintel.domain.model.UserMedication;
+
+import com.aaronhuang.medintel.service.FdaInteractionService;
 
 /**
  * Service that coordinates interaction evaluation and persistence.
@@ -24,31 +23,27 @@ import com.aaronhuang.medintel.domain.model.UserMedication;
 @Service
 public class InteractionService {
 
-    private final InteractionEngine interactionEngine; // deterministic evaluator used for conflict detection
-    private final RuleService ruleService; // provides interaction rules for the engine
-    private final AvoidanceWindowService avoidanceWindowService; // reads/writes avoidance windows
     private final IntakeEventService intakeEventService; // persists intake events
     private final UserProfileService userProfileService; // loads user profiles for evaluation
+    private final UserMedicationService userMedicationService; // loads active medications
+    private final FdaInteractionService fdaInteractionService; // FDA + NLP interaction evaluator
 
     /**
      * Creates the service with its required collaborators.
      *
-     * @param ruleService service providing interaction rules
-     * @param avoidanceWindowService service managing avoidance windows
      * @param intakeEventService service persisting intake events
      * @param userProfileService service fetching user profiles
      */
     public InteractionService(
-        RuleService ruleService,
-        AvoidanceWindowService avoidanceWindowService,
         IntakeEventService intakeEventService,
-        UserProfileService userProfileService
+        UserProfileService userProfileService,
+        UserMedicationService userMedicationService,
+        FdaInteractionService fdaInteractionService
     ) {
-        this.interactionEngine = new InteractionEngineImpl();
-        this.ruleService = ruleService;
-        this.avoidanceWindowService = avoidanceWindowService;
         this.intakeEventService = intakeEventService;
         this.userProfileService = userProfileService;
+        this.userMedicationService = userMedicationService;
+        this.fdaInteractionService = fdaInteractionService;
     }
 
     /**
@@ -59,7 +54,7 @@ public class InteractionService {
      * @return interaction result based on current state
      */
     @Transactional(readOnly = true)
-    public InteractionResult previewIntake(UUID userId, IntakeEvaluationRequest request) {
+    public InteractionCheckResult previewIntake(UUID userId, IntakeEvaluationRequest request) {
         if (userId == null) {
             throw new IllegalArgumentException("User id is required");
         }
@@ -85,16 +80,16 @@ public class InteractionService {
     }
 
     /**
-     * Records an intake event and persists any resulting avoidance windows.
+     * Records an intake event.
      *
      * @param userId owning user profile identifier
      * @param userMedication user medication taken
      * @param intakeTime time of intake (UTC)
      * @param dosage optional dosage description
-     * @return interaction result, including persisted avoidance windows
+     * @return interaction result
      */
     @Transactional
-    public InteractionResult recordIntake(
+    public InteractionCheckResult recordIntake(
         UUID userId,
         UserMedication userMedication,
         Instant intakeTime,
@@ -120,13 +115,13 @@ public class InteractionService {
     }
 
     /**
-     * Records an intake event and persists any resulting avoidance windows.
+     * Records an intake event.
      *
      * @param intakeEvent intake event to save
-     * @return interaction result, including persisted avoidance windows
+     * @return interaction result
      */
     @Transactional
-    public InteractionResult recordIntake(IntakeEvent intakeEvent) {
+    public InteractionCheckResult recordIntake(IntakeEvent intakeEvent) {
         if (intakeEvent == null) {
             throw new IllegalArgumentException("Intake event is required");
         }
@@ -141,54 +136,33 @@ public class InteractionService {
         }
 
         IntakeEvent persisted = intakeEventService.create(intakeEvent);// persist the intake event
-        InteractionResult result = evaluateIntake(persisted.getUser(), persisted); // evaluate interactions from previously persisted state
-        List<AvoidanceWindow> persistedWindows = persistNewWindows(result.getNewAvoidanceWindows()); // persist any new avoidance windows
-
-        return new InteractionResult(result.getConflicts(), persistedWindows); //return result with persisted windows
+        return evaluateIntake(persisted.getUser(), persisted); // evaluate interactions from previously persisted state
     }
 
     /**
-     * Loads windows/rules and evaluates an intake using the interaction engine.
+     * Evaluates an intake using the interaction engine.
      *
      * @param user owning user profile
      * @param intakeEvent intake event being evaluated
-     * @return interaction result containing conflicts and new windows
+     * @return interaction result containing conflicts
      */
-    private InteractionResult evaluateIntake(UserProfile user, IntakeEvent intakeEvent) {
-        avoidanceWindowService.deleteExpiredWindows(intakeEvent.getIntakeTime()); // cleanup before evaluation
+    private InteractionCheckResult evaluateIntake(UserProfile user, IntakeEvent intakeEvent) {
+        List<UserMedication> activeMeds = userMedicationService.listActiveByUser(user.getId());
+        UserMedication intakeMed = intakeEvent.getUserMedication();
 
-        List<AvoidanceWindow> activeWindows = avoidanceWindowService.findActiveWindows(
-            user.getId(),
-            intakeEvent.getIntakeTime()
-        );
-
-        List<InteractionRule> rules = ruleService.findByTriggerMedication( //load relevant rules regarding the intake medication
-            intakeEvent.getUserMedication().getMedication().getRxCui()
-        );
-
-        return interactionEngine.evaluateNewIntake(
-            user,
-            intakeEvent,
-            activeWindows,
-            rules
-        );
-    }
-
-    /**
-     * Persists newly generated avoidance windows.
-     *
-     * @param windows windows to persist
-     * @return persisted windows (immutable list)
-     */
-    private List<AvoidanceWindow> persistNewWindows(List<AvoidanceWindow> windows) {
-        if (windows == null || windows.isEmpty()) {
-            return List.of();
+        List<InteractionWarning> warnings = new ArrayList<>();
+        if (activeMeds != null) {
+            for (UserMedication other : activeMeds) {
+                if (other == null || other.getId() == null) {
+                    continue;
+                }
+                if (intakeMed != null && other.getId().equals(intakeMed.getId())) {
+                    continue;
+                }
+                warnings.addAll(fdaInteractionService.evaluatePair(intakeMed, other));
+            }
         }
 
-        List<AvoidanceWindow> persisted = new ArrayList<>(windows.size());
-        for (AvoidanceWindow window : windows) {
-            persisted.add(avoidanceWindowService.create(window));
-        }
-        return List.copyOf(persisted);
+        return new InteractionCheckResult(warnings);
     }
 }

@@ -5,8 +5,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.aaronhuang.medintel.domain.model.Medication;
 import com.aaronhuang.medintel.domain.model.UserMedication;
@@ -66,11 +68,11 @@ public class UserMedicationService {
         Boolean active
     ) {
         if (userId == null) {
-            throw new IllegalArgumentException("User id is required");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User id is required");
         }
 
         UserProfile user = userProfileRepository.findById(userId)
-            .orElseThrow(() -> new IllegalArgumentException("UserProfile not found: " + userId));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "UserProfile not found: " + userId));
 
         Medication medication = resolveMedication(rxCui, name);
 
@@ -98,7 +100,7 @@ public class UserMedicationService {
     @Transactional(readOnly = true)
     public UserMedication getById(UUID id) {
         return userMedicationRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("UserMedication not found: " + id));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "UserMedication not found: " + id));
     }
 
     /**
@@ -148,7 +150,7 @@ public class UserMedicationService {
         Boolean active
     ) {
         UserMedication userMedication = userMedicationRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("UserMedication not found: " + id));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "UserMedication not found: " + id));
 
         if (dosage != null) {
             userMedication.setDosage(dosage);
@@ -183,7 +185,7 @@ public class UserMedicationService {
     @Transactional
     public void delete(UUID id) {
         if (id == null) {
-            throw new IllegalArgumentException("User medication id is required");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User medication id is required");
         }
         userMedicationRepository.deleteById(id);
     }
@@ -205,7 +207,7 @@ public class UserMedicationService {
         String resolvedRxCui = rxCui;
         if (resolvedRxCui == null || resolvedRxCui.isBlank()) { // RxCUI not provided
             if (name == null || name.isBlank()) {
-                throw new IllegalArgumentException("Medication name or RxCUI is required");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Medication name or RxCUI is required");
             }
 
             List<String> suggestions = rxNavClient.getSpellingSuggestions(name);
@@ -213,7 +215,7 @@ public class UserMedicationService {
 
             List<String> candidates = rxNavClient.getRxCuisByName(lookupName);
             if (candidates == null || candidates.isEmpty()) {
-                throw new IllegalArgumentException("No RxCUI found for name: " + name);
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No RxCUI found for name: " + name);
             }
             resolvedRxCui = candidates.get(0);
         }

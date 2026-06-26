@@ -1,3 +1,9 @@
+/*
+ * UserMedication.java - Model or Object representation of a DB table
+ * Represents a medication saved by a specific user, unique to that user 
+ * Links a user profile to a normalized medication and stores user-specific details 
+ * without changing the canonical Medication record.
+ */
 package com.aaronhuang.medintel.domain.model;
 
 import java.time.Instant;
@@ -18,7 +24,7 @@ import lombok.Setter;
 @Entity
 public class UserMedication {
     /**
-     * Primary key for this user medication record.
+     * Primary key for this user's medication record.
      */
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

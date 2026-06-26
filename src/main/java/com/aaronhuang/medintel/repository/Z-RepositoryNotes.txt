@@ -1,0 +1,6 @@
+Repositories is the layer where you are able to access data stored inside the Model. 
+called repository because it follows the design principal that business logic should not need
+to know how objects are stored and queried
+
+JPA implements java (sql) methods after extending to the JPARepository interface 
+inheriting methods like save, delete, findBy_, findAll, etc.

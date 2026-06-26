@@ -1,3 +1,9 @@
+/*
+ * CommonFood.java - Model or Object representation of a DB table
+ * that establishes a user-specific food entry for interaction checks 
+ * (not currently used in the application but designed for future features) 
+ */
+
 package com.aaronhuang.medintel.domain.model;
 
 import java.time.Instant;
@@ -11,6 +17,10 @@ import lombok.Setter;
  * Represents a user-specific food entry used for interaction checks.
  *
  * <p>Stores a canonical key for rule matching and a display name for explanations.</p>
+ * 
+ * This is not used for the current application but is designed to support future features where users can specify common foods they consume,
+ *  which can then be checked for interactions with their medications. 
+ * For example, if a user frequently consumes grapefruit, they could add it as a common food, and the system could check for interactions between grapefruit and their medications.
  */
 @Getter
 @Setter

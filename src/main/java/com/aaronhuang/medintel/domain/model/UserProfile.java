@@ -1,3 +1,8 @@
+/*
+ * UserProfile.java - Model or Object representation of a DB table
+ * Represents a user profile that owns medication intake history and related state 
+ * A general "Account User" of the application
+ */
 package com.aaronhuang.medintel.domain.model;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
@@ -33,19 +38,20 @@ public class UserProfile {
      */
     @NotBlank
     @Email
-    @Column(nullable = false)
+    @Column(nullable = false) // enforce non-null as this is main identifier for the user
     private String email;
 
     /**
      * Password for the user (should be hashed before persistence).
      */
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) // prevent password from being serialized in API responses
     @NotBlank
     @Column(nullable = false)
     private String password;
 
     /**
      * IANA time zone ID for the user (e.g., "America/New_York").
+     * TODO: consider different data type than string or different approach to timezones
      */
     @JsonAlias("timezone")
     @NotBlank

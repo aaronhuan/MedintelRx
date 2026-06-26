@@ -74,18 +74,18 @@ public final class RxNavModels {
      * <pre>
      * GET /REST/rxcui/1191.json
      * </pre>
-     * 
+     *
      * <p><strong>Example response:</strong></p>
      * <pre>
      * {
      *  "idGroup": {
-     *   "name": ["Aspirin"]
+     *   "name": "Aspirin"
      *  }
      * }
      * </pre>
      */
     public record NameResponse(IdGroup idGroup){
-        public record IdGroup(List<String> name){};
+        public record IdGroup(String name){};
     }
 
 

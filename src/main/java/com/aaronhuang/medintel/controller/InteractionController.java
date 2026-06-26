@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.aaronhuang.medintel.service.InteractionService;
 import com.aaronhuang.medintel.domain.interaction.IntakeEvaluationRequest;
-import com.aaronhuang.medintel.domain.interaction.InteractionResult;
+import com.aaronhuang.medintel.domain.interaction.InteractionCheckResult;
 import com.aaronhuang.medintel.domain.model.UserMedication;
 import com.aaronhuang.medintel.repository.UserMedicationRepository;
 
@@ -28,7 +28,7 @@ public class InteractionController {
     }
 
     @PostMapping("/preview/{userId}/{userMedicationId}")
-    public InteractionResult previewInteraction(@PathVariable UUID userId, @PathVariable UUID userMedicationId) {
+    public InteractionCheckResult previewInteraction(@PathVariable UUID userId, @PathVariable UUID userMedicationId) {
         UserMedication userMedication = userMedicationRepository.findById(userMedicationId)
             .orElseThrow(() -> new IllegalArgumentException("User medication not found"));
         IntakeEvaluationRequest intakeRequest = new IntakeEvaluationRequest(userMedication, Instant.now());
@@ -37,7 +37,7 @@ public class InteractionController {
     }
 
     @PostMapping("/intake/{userId}/{userMedicationId}")
-    public InteractionResult recordIntake(@PathVariable UUID userId, @PathVariable UUID userMedicationId) {
+    public InteractionCheckResult recordIntake(@PathVariable UUID userId, @PathVariable UUID userMedicationId) {
         UserMedication userMedication = userMedicationRepository.findById(userMedicationId)
             .orElseThrow(() -> new IllegalArgumentException("User medication not found"));
         IntakeEvaluationRequest intakeRequest = new IntakeEvaluationRequest(userMedication, Instant.now());

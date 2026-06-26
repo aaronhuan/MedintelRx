@@ -1,3 +1,8 @@
+/*
+ * UserMedicationReminder.java - Model or Object representation of a DB table
+ * Represents a reminder schedule for a user's medication.
+ * (not currently used in the application but designed for future features)
+ */
 package com.aaronhuang.medintel.domain.model;
 
 import java.time.DayOfWeek;
@@ -26,81 +31,65 @@ import jakarta.persistence.ManyToOne;
 /**
  * Reminder schedule for a user's medication.
  */
+import lombok.*;
+
+@Getter
+@Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED) // JPA requires a no-args constructor, this creates one with protected modifier to prevent unintended use
 @Entity
 public class UserMedicationReminder {
+
     /**
-     * Primary key for this reminder record.
+     * Primary key for the medication reminder.
      */
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     /**
-     * Owning user medication.
+     * The medication this reminder is associated with.
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_medication_id", nullable = false)
     private UserMedication userMedication;
 
     /**
-     * Reminder cadence (daily, every other day, weekly, biweekly).
+     * Cadence for the reminder (e.g., daily, weekly).
      */
     @Enumerated(EnumType.STRING)
     private ReminderCadence cadence;
 
     /**
-     * Days of week for weekly/biweekly reminders.
+     * Days of the week when the reminder should occur (e.g., Monday, Wednesday, Friday).
+     * This allows for flexible scheduling of reminders on specific days.
      */
-    @ElementCollection // indicates this is a collection of basic types (DayOfWeek enum),creates a separate tablecr
-    @CollectionTable(name = "user_medication_reminder_days", joinColumns = @JoinColumn(name = "reminder_id")) //defines table 
-    @Column(name = "day_of_week") //names the column in the collection table that holds the DayOfWeek values
-    @Enumerated(EnumType.STRING) //persists the enum as a string (not as 0, 1, etc.)
+    @ElementCollection
+    @CollectionTable(name = "user_medication_reminder_days", joinColumns = @JoinColumn(name = "reminder_id"))
+    @Column(name = "day_of_week")
+    @Enumerated(EnumType.STRING)
     private Set<DayOfWeek> daysOfWeek = new HashSet<>();
 
     /**
-     * Times of day for the reminder (e.g., morning + night).
+     * Times of day when the reminder should occur (e.g., 8:00 AM, 8:00 PM).
      */
-    @ElementCollection // indicates this is a collection of basic types (LocalTime), creates a separate table
+    @ElementCollection
     @CollectionTable(name = "user_medication_reminder_times", joinColumns = @JoinColumn(name = "reminder_id"))
     @Column(name = "time_of_day")
     private Set<LocalTime> times = new HashSet<>();
 
-    /**
-     * IANA time zone id for reminder scheduling (e.g., "America/New_York").
-     */
     private String timeZone;
-
-    /**
-     * Anchor date used for every-other-day cadence (optional).
-     */
     private LocalDate anchorDate;
-
-    /**
-     * Whether this reminder is active.
-     */
     private boolean active;
-
-    /**
-     * Whether the reminder has been marked as taken.
-     */
     private boolean intaked;
-
-    /**
-     * UTC timestamp when this record was created.
-     */
     private Instant createdAt;
 
     /**
-     * Default constructor for JPA.
-     */
-    protected UserMedicationReminder() {}
-
-    /**
-     * Creates a reminder schedule for a user medication.
-     *
-     * @param userMedication owning user medication
-     * @param cadence reminder cadence
-     * @param timeZone IANA time zone id
+     * Constructs a new UserMedicationReminder with the specified medication, cadence, and time zone.
+     * 
+     * @param userMedication the medication this reminder is associated with
+     * @param cadence the cadence for the reminder (e.g., daily, weekly)
+     * @param timeZone the user's time zone for scheduling reminders
+     * 
      */
     public UserMedicationReminder(UserMedication userMedication, ReminderCadence cadence, String timeZone) {
         this.userMedication = userMedication;
@@ -110,77 +99,5 @@ public class UserMedicationReminder {
         this.intaked = false;
         this.createdAt = Instant.now();
         this.anchorDate = LocalDate.now();
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public UserMedication getUserMedication() {
-        return userMedication;
-    }
-
-    public void setUserMedication(UserMedication userMedication) {
-        this.userMedication = userMedication;
-    }
-
-    public ReminderCadence getCadence() {
-        return cadence;
-    }
-
-    public void setCadence(ReminderCadence cadence) {
-        this.cadence = cadence;
-    }
-
-    public Set<DayOfWeek> getDaysOfWeek() {
-        return daysOfWeek;
-    }
-
-    public void setDaysOfWeek(Set<DayOfWeek> daysOfWeek) {
-        this.daysOfWeek = daysOfWeek;
-    }
-
-    public Set<LocalTime> getTimes() {
-        return times;
-    }
-
-    public void setTimes(Set<LocalTime> times) {
-        this.times = times;
-    }
-
-    public String getTimeZone() {
-        return timeZone;
-    }
-
-    public void setTimeZone(String timeZone) {
-        this.timeZone = timeZone;
-    }
-
-    public LocalDate getAnchorDate() {
-        return anchorDate;
-    }
-
-    public void setAnchorDate(LocalDate anchorDate) {
-        this.anchorDate = anchorDate;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-
-    public boolean isIntaked() {
-        return intaked;
-    }
-
-    public void setIntaked(boolean intaked) {
-        this.intaked = intaked;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
     }
 }

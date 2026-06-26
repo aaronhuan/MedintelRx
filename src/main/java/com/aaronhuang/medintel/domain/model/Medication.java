@@ -1,3 +1,7 @@
+/*
+ * Medication.java - Model or Object representation of a DB table
+ * Represents shared reference meddication information  
+ */
 package com.aaronhuang.medintel.domain.model;
 
 import java.time.Instant;
@@ -10,7 +14,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Represents a normalized medication used for interaction evaluation.
+ * Represents general medication information normalized by RxNorm, independent of any specific user.
  *
  * <p>Uses RxCUI as the canonical identifier for matching interaction rules.</p>
  */
