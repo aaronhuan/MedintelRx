@@ -11,7 +11,7 @@ MedintelRx is a medication management platform focused on safe intake tracking. 
 # Installation
 
 **Prereqs**
-- JDK 21
+- JDK 25
 - Docker (postgres)
 - RxNav In-a-box 
 

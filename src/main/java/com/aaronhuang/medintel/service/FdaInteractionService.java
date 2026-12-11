@@ -16,9 +16,9 @@ import com.aaronhuang.medintel.domain.model.Medication;
 import com.aaronhuang.medintel.domain.model.UserMedication;
 import com.aaronhuang.medintel.domain.model.enums.Severity;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Service that evaluates drug interactions using FDA api.
@@ -124,7 +124,7 @@ public class FdaInteractionService {
                 return null;
             }
 
-            String ddiText = drugInteractions.get(0).asText();
+            String ddiText = drugInteractions.get(0).asString();
             if (ddiText == null || ddiText.isBlank()) {
                 return null;
             }
@@ -133,7 +133,7 @@ public class FdaInteractionService {
                 return ddiText;
             }
             return null;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return null;
         } catch (Exception e) {
             return null;

@@ -27,23 +27,23 @@ public class JwtService {
     }
 
     public Jws<Claims> parseToken(String token) {
-        return Jwts.parserBuilder()
-            .setSigningKey(key)
+        return Jwts.parser()
+            .verifyWith(key)
             .build()
-            .parseClaimsJws(token);
+            .parseSignedClaims(token);
     }
 
     public String extractSubject(String token) {
-        return parseToken(token).getBody().getSubject();
+        return parseToken(token).getPayload().getSubject();
     }
 
     public String generateToken(String subject) {
         Instant now = Instant.now();
         Instant expiresAt = now.plusSeconds(expirationSeconds);
         return Jwts.builder()
-            .setSubject(subject)
-            .setIssuedAt(Date.from(now))
-            .setExpiration(Date.from(expiresAt))
+            .subject(subject)
+            .issuedAt(Date.from(now))
+            .expiration(Date.from(expiresAt))
             .signWith(key)
             .compact();
     }
