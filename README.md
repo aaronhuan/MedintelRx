@@ -67,11 +67,9 @@ MedintelRx is a medication management platform focused on safe intake tracking. 
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📜InteractionRule.java
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📂model
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📂enums
- ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜AvoidType.java
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜ReminderCadence.java
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📜Severity.java
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜AvoidanceWindow.java
- ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜CommonFood.java
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜IntakeEvent.java
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜Medication.java
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜UserMedication.java
@@ -83,7 +81,6 @@ MedintelRx is a medication management platform focused on safe intake tracking. 
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┗ 📜RegisterRequest.java
  ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📂repository
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜AvoidanceWindowRepository.java
- ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜CommonFoodRepository.java
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜IntakeEventRepository.java
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜MedicationRepository.java
  ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┣ 📜UserMedicationReminderRepository.java
