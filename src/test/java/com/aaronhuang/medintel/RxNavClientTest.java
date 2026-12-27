@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RxNavClientTest {
-    private static final String DEFAULT_BASE_URL = "http://localhost:4000/REST";
+    private static final String DEFAULT_BASE_URL = "https://rxnav.nlm.nih.gov/REST";
 
     @Test
     void lookupReturnsResults() {

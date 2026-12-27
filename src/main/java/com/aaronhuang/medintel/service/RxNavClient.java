@@ -28,7 +28,7 @@ public class RxNavClient {
      * @param builder RestClient builder provided by Spring, used to build the RestClient instance for making HTTP requests (setup tool)
      * @param baseUrl base URL for the RxNav API, injected from application properties
      */
-    public RxNavClient(RestClient.Builder builder, @Value("${rxnav.base-url:http://localhost:4000/REST}") String baseUrl) {
+    public RxNavClient(RestClient.Builder builder, @Value("${rxnav.base-url}") String baseUrl) {
         this.restClient = builder.build(); //builds the actual RestClient instance using the provided builder
         this.baseUrl = baseUrl;
     }
