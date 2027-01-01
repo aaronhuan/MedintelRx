@@ -9,6 +9,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,6 +23,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
+@Table(name = "medication")
 public class Medication {
     
     /**
@@ -33,6 +36,7 @@ public class Medication {
     /**
      * RxNorm concept unique identifier.
      */
+    @Column(nullable = false, unique = true)
     private String rxCui;
 
     /**
@@ -59,6 +63,8 @@ public class Medication {
     /**
      * UTC timestamp when the medication record was created.
      */
+    @CreationTimestamp
+    @Column(updatable = false)
     private Instant createdAt;
 
     /**
@@ -75,6 +81,5 @@ public class Medication {
     public Medication(String rxCui, String normalizedName) {
         this.rxCui = rxCui;
         this.normalizedName = normalizedName;
-        this.createdAt = Instant.now();
     }
 }

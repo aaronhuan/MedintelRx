@@ -38,9 +38,7 @@ public class AuthService {
         UserProfile created = userProfileService.create(new UserProfile(
             request.email(),
             request.password(),
-            request.timeZoneId(),
-            request.phoneNumber(),
-            request.dateOfBirth()
+            request.timeZoneId()
         ));
 
         return new AuthResponse(jwtService.generateToken(created.getId().toString()), "Bearer");

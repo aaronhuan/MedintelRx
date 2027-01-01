@@ -8,6 +8,8 @@ package com.aaronhuang.medintel.domain.model;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -45,6 +47,7 @@ public class IntakeEvent {
     /**
      * UTC instant when the intake occurred.
      */
+    @Column(nullable = false)
     private Instant intakeTime;
 
     /**
@@ -55,6 +58,8 @@ public class IntakeEvent {
     /**
      * UTC timestamp when the intake event was created.
      */
+    @CreationTimestamp
+    @Column(updatable = false)
     private Instant createdAt;
 
     /**
@@ -80,15 +85,15 @@ public class IntakeEvent {
         this.userMedication = userMedication;
         this.intakeTime = intakeTime;
         this.dosage = dosage;
-        this.createdAt = Instant.now();
     }
 
     /**
-     * Creates a non-persisted intake event for preview evaluation.
+     * Creates a non-persisted intake event with dosage as null for preview evaluation.
+     * <p>This method is used to create a preview of an intake event without persisting it to the database.</p>
      *
      * @param user owning user profile
      * @param userMedication user medication to evaluate
-     * @param intakeTime proposed intake time, defaults to now when null
+     * @param intakeTime proposed intake time
      * @return simulated intake event (do not persist)
      */
     public static IntakeEvent simulated(
@@ -96,8 +101,7 @@ public class IntakeEvent {
         UserMedication userMedication,
         Instant intakeTime
     ) {
-        Instant effectiveTime = (intakeTime == null) ? Instant.now() : intakeTime;
-        return new IntakeEvent(user, userMedication, effectiveTime, null);
+        return new IntakeEvent(user, userMedication, intakeTime, null);
     }
 
 }
