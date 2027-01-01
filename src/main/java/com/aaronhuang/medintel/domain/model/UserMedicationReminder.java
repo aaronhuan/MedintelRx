@@ -3,15 +3,20 @@
  * Represents a reminder schedule for a user's medication.
  * (not currently used in the application but designed for future features)
  */
+
+//TODO: Implement reminder feature, create it, schedule & send it, 
 package com.aaronhuang.medintel.domain.model;
 
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+
+import org.hibernate.annotations.CreationTimestamp;
 
 import com.aaronhuang.medintel.domain.model.enums.ReminderCadence;
 
@@ -77,27 +82,38 @@ public class UserMedicationReminder {
     @Column(name = "time_of_day")
     private Set<LocalTime> times = new HashSet<>();
 
-    private String timeZone;
+    /**
+     * Anchor date for the reminder schedule. This is used to calculate the next occurrence of the reminder based on the cadence.
+     */
     private LocalDate anchorDate;
+
+    /**
+     * Indicates whether the reminder is currently active.
+     */
     private boolean active;
+
+    /**
+     * Indicates whether the medication has been taken for this reminder.
+     */
     private boolean intaked;
+
+    @CreationTimestamp
+    @Column(updatable = false)
     private Instant createdAt;
 
     /**
-     * Constructs a new UserMedicationReminder with the specified medication, cadence, and time zone.
-     * 
-     * @param userMedication the medication this reminder is associated with
-     * @param cadence the cadence for the reminder (e.g., daily, weekly)
-     * @param timeZone the user's time zone for scheduling reminders
-     * 
+     * Creates an active reminder that has not been taken yet.
+     *
+     * <p>The anchor date is set to today in the user's profile time zone.</p>
+     *
+     * @param userMedication the medication this reminder is for
+     * @param cadence how often the reminder repeats (e.g., daily, weekly)
      */
-    public UserMedicationReminder(UserMedication userMedication, ReminderCadence cadence, String timeZone) {
+    public UserMedicationReminder(UserMedication userMedication, ReminderCadence cadence) {
         this.userMedication = userMedication;
         this.cadence = cadence;
-        this.timeZone = timeZone;
         this.active = true;
         this.intaked = false;
-        this.createdAt = Instant.now();
-        this.anchorDate = LocalDate.now();
+        this.anchorDate = LocalDate.now(userMedication.getUser().getTimeZoneId());
     }
 }

@@ -9,6 +9,8 @@ package com.aaronhuang.medintel.domain.model;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,6 +24,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
+@Table(name = "user_medication")
 public class UserMedication {
     /**
      * Primary key for this user's medication record.
@@ -82,6 +85,8 @@ public class UserMedication {
     /**
      * UTC timestamp when this record was created.
      */
+    @CreationTimestamp
+    @Column(updatable = false)
     private Instant createdAt;
 
     /**
@@ -102,6 +107,5 @@ public class UserMedication {
         this.dosage = dosage;
         this.active = true;
         this.asNeeded = false;
-        this.createdAt = Instant.now();
     }
 }

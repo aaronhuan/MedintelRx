@@ -10,12 +10,17 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
+import java.util.Objects;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 /**
  * Represents a user profile that owns medication intake history and related state.
@@ -25,6 +30,7 @@ import java.util.UUID;
 @Getter //Lombok annotation to auto-generate getter methods for all fields
 @Setter //Lombok annotation to auto-generate setter methods for all fields
 @Entity
+@Table(name = "user_profile", uniqueConstraints = @UniqueConstraint(columnNames = "email"))
 public class UserProfile {
     /**
      * Primary key for the user profile.
@@ -51,31 +57,24 @@ public class UserProfile {
 
     /**
      * IANA time zone ID for the user (e.g., "America/New_York").
-     * TODO: consider different data type than string or different approach to timezones
      */
     @JsonAlias("timezone")
-    @NotBlank
+    @NotNull
     @Column(nullable = false)
-    private String timeZoneId;
+    private ZoneId timeZoneId;
 
-    /**
-     * Optional phone number for the user.
-     */
-    private String phoneNumber;
-
-    /**
-     * Optional date of birth for the user.
-     */
-    private LocalDate dateOfBirth;
 
     /**
      * UTC timestamp when this profile was created.
      */
+    @CreationTimestamp
+    @Column(updatable = false) // prevent updates to the creation timestamp
     private Instant createdAt;
     
     /**
      * UTC timestamp when this profile was last updated.
      */
+    @UpdateTimestamp
     private Instant updatedAt;
 
     /**
@@ -84,50 +83,22 @@ public class UserProfile {
     protected UserProfile(){} 
 
     /**
-     * Creates a user profile with a default time zone of UTC.
-     *
-     * @param email the email address of the user
-     * @param password the password for the user (should be hashed before persistence)
-     */
-    public UserProfile(String email, String password) {
-        this(email, password, "UTC", null, null);
-    }
-
-    /**
      * Creates a user profile with an explicit time zone.
      *
      * @param email the email address of the user
      * @param password the password for the user (should be hashed before persistence)
      * @param timeZoneId the IANA time zone ID for the user
      */
-    public UserProfile(String email, String password, String timeZoneId) {
-        this(email, password, timeZoneId, null, null);
-    }
-
-    /**
-     * Creates a user profile with optional phone number and date of birth.
-     *
-     * @param email the email address of the user
-     * @param password the password for the user (should be hashed before persistence)
-     * @param timeZoneId the IANA time zone ID for the user
-     * @param phoneNumber the optional phone number
-     * @param dateOfBirth the optional date of birth
-     */
-    public UserProfile(String email, String password, String timeZoneId, String phoneNumber, LocalDate dateOfBirth) {
+    public UserProfile(String email, String password, ZoneId timeZoneId) {
         this.email = requireNonBlank(email, "email");
         this.password = requireNonBlank(password, "password");
-        this.timeZoneId = (timeZoneId == null || timeZoneId.isBlank()) ? "UTC" : timeZoneId;
-        this.phoneNumber = phoneNumber;
-        this.dateOfBirth = dateOfBirth;
-        this.createdAt = Instant.now();
-        this.updatedAt = Instant.now();   
+        this.timeZoneId = Objects.requireNonNull(timeZoneId, "timeZoneId is required");
     }
 
     private static String requireNonBlank(String value, String fieldName) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(fieldName + " is required");
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(fieldName + " cannot be blank");
         }
         return value;
     }
-
 }
