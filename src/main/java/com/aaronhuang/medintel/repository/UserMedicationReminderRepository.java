@@ -4,14 +4,12 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import com.aaronhuang.medintel.domain.model.UserMedicationReminder;
 
 /**
- * Repository for user medication reminders.
+ * Repository for user medication reminders (parked for v1).
  */
-@Repository
 public interface UserMedicationReminderRepository extends JpaRepository<UserMedicationReminder, UUID> {
     /**
      * Finds all reminders for a user medication.

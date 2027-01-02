@@ -1,7 +1,6 @@
 package com.aaronhuang.medintel.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import com.aaronhuang.medintel.domain.model.IntakeEvent;
 
@@ -9,12 +8,14 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Repository for medication intake events recorded by users.
- *
- * <p>Stores real intake history that drives conflict detection and window creation.</p>
+ * Repository for medication intakes recorded by users.
  */
-@Repository
 public interface IntakeEventRepository extends JpaRepository<IntakeEvent, UUID> {
-
-    public List<IntakeEvent> findByUser_Id(UUID userProfileId);
+    /**
+     * Finds all intakes recorded by a user, in no guaranteed order.
+     *
+     * @param userProfileId user profile id
+     * @return list of intake events
+     */
+    List<IntakeEvent> findByUser_Id(UUID userProfileId);
 }
