@@ -17,6 +17,7 @@ import lombok.Setter;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.UUID;
+import java.util.Locale;
 import java.util.Objects;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -40,7 +41,7 @@ public class UserProfile {
     private UUID id;
 
     /**
-     * Email address for the user.
+     * Email address for the user, stored in lowercase.
      */
     @NotBlank
     @Email
@@ -90,7 +91,8 @@ public class UserProfile {
      * @param timeZoneId the IANA time zone ID for the user
      */
     public UserProfile(String email, String password, ZoneId timeZoneId) {
-        this.email = requireNonBlank(email, "email");
+        this.email = requireNonBlank(email, "email").toLowerCase(Locale.ROOT); // so uniqueness ignores case
+        // locale.ROOT makes lowercasing work the same on every machine, whatever its language settings.
         this.password = requireNonBlank(password, "password");
         this.timeZoneId = Objects.requireNonNull(timeZoneId, "timeZoneId is required");
     }

@@ -2,7 +2,6 @@ package com.aaronhuang.medintel.repository;
 
 import com.aaronhuang.medintel.domain.model.UserMedication;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.UUID;
@@ -12,7 +11,6 @@ import java.util.UUID;
  *
  * <p>Supports lookups for a user's active and historical medications.</p>
  */
-@Repository
 public interface UserMedicationRepository extends JpaRepository<UserMedication, UUID> {
     /**
      * Finds all medications saved by a user.
